@@ -528,11 +528,28 @@ async function handleAuthSubmit(e) {
             if (!error && result.data.user && !result.data.session) {
                 // Email confirmation required
                 showEmailConfirmation(email);
+                showNotification('Confirmation email sent. Check your inbox for the link.', 'success', 7000);
                 return;
             }
         } else {
-            const result = await supabase.auth.signInWithPassword({ email, password });
-            error = result.error;
+            if (password) {
+                const result = await supabase.auth.signInWithPassword({ email, password });
+                error = result.error;
+            } else {
+                const result = await supabase.auth.signInWithOtp({
+                    email,
+                    options: {
+                        emailRedirectTo: window.location.origin
+                    }
+                });
+                error = result.error;
+
+                if (!error) {
+                    showEmailConfirmation(email);
+                    showNotification('Magic link sent. Check your inbox to sign in.', 'success', 7000);
+                    return;
+                }
+            }
         }
 
         if (error) {
@@ -553,7 +570,7 @@ async function handleGoogleAuth() {
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: window.location.origin
+                redirectTo: `${window.location.origin}${window.location.pathname}`
             }
         });
         if (error) throw error;
@@ -595,6 +612,7 @@ function toggleAuthMode() {
         elements.confirmPasswordGroup.classList.remove('hidden');
         elements.confirmPasswordInput.required = true;
         elements.passwordStrengthContainer.classList.remove('hidden');
+        document.getElementById('password').required = true;
     } else {
         elements.authTitle.textContent = 'Welcome Back';
         elements.authSubtitle.textContent = 'Sign in to continue listening';
@@ -605,6 +623,7 @@ function toggleAuthMode() {
         elements.confirmPasswordGroup.classList.add('hidden');
         elements.confirmPasswordInput.required = false;
         elements.passwordStrengthContainer.classList.add('hidden');
+        document.getElementById('password').required = false;
     }
 }
 
