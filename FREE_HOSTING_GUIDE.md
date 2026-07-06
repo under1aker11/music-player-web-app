@@ -48,10 +48,18 @@ The app now reads the download API base URL from:
 2. A saved browser setting in localStorage.
 3. A local development fallback of `http://127.0.0.1:5001`.
 
+For auth redirects, the app uses the current page URL by default and can also remember an explicit site URL from the `site_url` query parameter.
+
 Open your deployed frontend once with the backend URL in the query string:
 
 ```text
 https://your-app.example.com/?api_base_url=https://your-backend.example.com
+```
+
+If you need to force the auth redirect to a specific deployed frontend URL, open it once with both parameters:
+
+```text
+https://your-app.example.com/?api_base_url=https://your-backend.example.com&site_url=https://your-app.example.com
 ```
 
 After that first visit, the app stores the backend URL locally and future visits use the saved value automatically.
