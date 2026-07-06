@@ -2,6 +2,7 @@ import { supabase } from './supabase.js';
 
 const DEFAULT_COVER_URL = 'assets/music-player.png';
 const DOWNLOAD_API_BASE_STORAGE_KEY = 'music-player-download-api-base-url';
+const AUTH_REDIRECT_URL_STORAGE_KEY = 'music-player-auth-redirect-url';
 
 function getDownloadApiBaseUrl() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -23,6 +24,24 @@ function getDownloadApiBaseUrl() {
     }
 
     return `${window.location.origin}/api`;
+}
+
+function getAuthRedirectUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramValue = urlParams.get('site_url');
+
+    if (paramValue) {
+        const normalizedParamValue = paramValue.replace(/\/$/, '');
+        window.localStorage.setItem(AUTH_REDIRECT_URL_STORAGE_KEY, normalizedParamValue);
+        return normalizedParamValue;
+    }
+
+    const storedValue = window.localStorage.getItem(AUTH_REDIRECT_URL_STORAGE_KEY);
+    if (storedValue) {
+        return storedValue.replace(/\/$/, '');
+    }
+
+    return `${window.location.origin}${window.location.pathname}`.replace(/\/$/, '');
 }
 
 // State Management
@@ -520,7 +539,7 @@ async function handleAuthSubmit(e) {
                 email, 
                 password,
                 options: {
-                    emailRedirectTo: window.location.origin
+                    emailRedirectTo: getAuthRedirectUrl()
                 }
             });
             error = result.error;
@@ -539,7 +558,7 @@ async function handleAuthSubmit(e) {
                 const result = await supabase.auth.signInWithOtp({
                     email,
                     options: {
-                        emailRedirectTo: window.location.origin
+                        emailRedirectTo: getAuthRedirectUrl()
                     }
                 });
                 error = result.error;
@@ -570,7 +589,7 @@ async function handleGoogleAuth() {
         const { data, error } = await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: `${window.location.origin}${window.location.pathname}`
+                redirectTo: getAuthRedirectUrl()
             }
         });
         if (error) throw error;

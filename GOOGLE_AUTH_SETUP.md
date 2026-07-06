@@ -52,9 +52,10 @@ This guide explains how to configure Google Sign-In for your Music Player Web Ap
 
 1. In Supabase, go to **Authentication** -> **URL Configuration**.
 2. Ensure your **Site URL** matches your local development URL (e.g., `http://localhost:5500` or `http://127.0.0.1:5500`).
-3. If you deploy your app, add the production URL to **Redirect URLs**.
+3. If you deploy your app, add the exact frontend URL to **Redirect URLs**.
+   - For GitHub Pages project sites, include the full project path, such as `https://under1aker11.github.io/music-player-web-app/`.
 4. If you host the frontend and backend separately, the backend URL does not need to be added here. Only the frontend URL matters for auth redirects.
 
 ## Done!
 
-The "Sign up with Google" button in the app is already configured to use Supabase's OAuth flow. Once you complete the steps above, it will work automatically.
+The "Sign up with Google" button in the app is already configured to use Supabase's OAuth flow. The app now redirects back to the exact page URL it was opened from, so the auth callback must match that deployed URL.

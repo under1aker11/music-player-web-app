@@ -61,6 +61,7 @@ After that first visit, the app stores the backend URL locally and future visits
 1. Open Supabase Dashboard > Authentication > URL Configuration.
 2. Set Site URL to your deployed frontend URL.
 3. Add your deployed frontend URL to Redirect URLs.
+	- If you deploy on GitHub Pages, use the exact project URL, such as `https://under1aker11.github.io/music-player-web-app/`, not just the `github.io` root.
 4. If you use Google sign-in, also add the deployed frontend URL as an allowed redirect in your Google OAuth setup if needed by your provider configuration.
 
 ## Step 6: Verify the Full App
